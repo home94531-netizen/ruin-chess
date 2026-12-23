@@ -100,6 +100,8 @@ body.pre .stat,body.pre .skill{display:none}
   <button class="chip" id="bUndo">悔棋</button>
   <button class="chip" id="bView">視角重設</button>
   <button class="chip" id="bSty" aria-pressed="true">風格　星穹</button>
+  <button class="chip" id="bMus" aria-pressed="true">音樂　開</button>
+  <button class="chip" id="bSfx" aria-pressed="true">音效　開</button>
   <button class="chip" id="bTut" aria-pressed="true">教學　開</button>
   <button class="chip" id="bSun">日光　午後</button>
 </div>
@@ -1369,7 +1371,7 @@ function stepAnim(dt){
     if(a.rk){a.rk.pc.x=a.rk.x1;a.rk.pc.z=a.rk.z1;a.rk.pc.lift=0;}
     if(a.pr){pc.t=a.pr;pc.part=(pc.col>0?'w':'b')+PN[a.pr];pc.pop=1;}
     if(a.cap&&!a.capDone){a.cap.dying=0;a.cap.dsign=1;}
-    lastText=a.text;anim=null;if(a.hero){cc.speed=0;cc.run=0;}
+    sfx(a.cap?'cap':'move');lastText=a.text;anim=null;if(a.hero){cc.speed=0;cc.run=0;}
     afterMove();
   }
 }
@@ -1385,7 +1387,7 @@ function afterMove(){
   else if(K.drawMaterial(st)){res='draw';why='子力不足，無法將死';}
   else if(seen[k]>=3){res='draw';why='三次重複局面';}
   if(res){gameOver(res,why);return;}
-  if(chk){C.flash=1;}
+  if(chk){C.flash=1;sfx('check');}
   if(st.side===1){
     phase='player';
     setStatus(chk?'你被將軍了！':'輪到你了',lastText+(chk?'　請保護國王。':'')+(ab.n>=2?'　技能就緒':''));
@@ -1394,7 +1396,7 @@ function afterMove(){
   }
 }
 function gameOver(res,why){
-  phase='over';sel=-1;
+  phase='over';sel=-1;sfx(res==='win'?'win':res==='loss'?'loss':'draw');
   var title=res==='win'?'你贏了':res==='loss'?'你輸了':'和局';
   if(res==='win'){targetCheer=1;targetDown2=1;}
   if(res==='loss'){targetDown=1;targetCheer2=1;}
@@ -1426,7 +1428,7 @@ function startSnipe(sq){
   lastMove={f:f,t:sq};sel=-1;phase='anim';
   (function(){var c=ACC.snipe,tx=sqX(sq),tz=sqZ(sq);fxRing(pc.x,pc.z,c,0,.55,1.6,.5);fxRing(pc.x,pc.z,c,.15,.7,.6,1.5);fxRing(tx,tz,[2.6,.8,.6],.42,.6,.4,1.6);fxGlow(tx,tz,[2.6,.9,.6],.42,.45,1.3);fxSpark(tx,tz,[2.6,1.2,.8],.42,16,1.3,.5);fxPillar(pc.x,pc.z,c,0,.7,.5,2.2);fxBolts(pc.x,pc.z,c,.1,.6,5,1.3,1.1);fxBolts(tx,tz,[3.2,1.0,.7],.42,.5,7,1.2,1.0);fxPillar(tx,tz,[3.0,1.0,.7],.42,.5,.45,2.0);})();
   anim.text='你　技能擊殺 '+GLY[cap.t]+' '+sqName(sq);
-  setStatus('技能：原地擊殺',anim.text);updateSkillUI();
+  sfx('snipe');setStatus('技能：原地擊殺',anim.text);updateSkillUI();
 }
 function startRunway(to){
   var pc=heroOf(1),f=pc.sq,cap=pcAt[to]||null,x0=sqX(f),z0=sqZ(f),x1=sqX(to),z1=sqZ(to),dist=Math.hypot(x1-x0,z1-z0);
@@ -1449,7 +1451,7 @@ function startRunway(to){
     fxPillar(x1,z1,c,ed,.6,.55,2.2);fxBolts(x1,z1,c,ed,.55,cap?8:6,1.4,1.1);})();
   lastMove={f:f,t:to};sel=-1;phase='anim';
   anim.text='你　'+(hop?'越位跳躍 ':'技能走秀 ')+GLY[pc.t]+' '+sqName(f)+(cap?'x':'→')+sqName(to)+(cap?'　吃掉 '+GLY[cap.t]:'');
-  setStatus(hop?'技能：越位跳躍':'技能：延伸走秀台',anim.text);updateSkillUI();
+  sfx(hop?'hp':'rw',anim.dur-.5);setStatus(hop?'技能：越位跳躍':'技能：延伸走秀台',anim.text);updateSkillUI();
 }
 function startTeleport(to){
   var pc=heroOf(1),f=pc.sq,x1=sqX(to),z1=sqZ(to);
@@ -1463,7 +1465,7 @@ function startTeleport(to){
   lastMove={f:f,t:to};sel=-1;phase='anim';
   (function(){var c=ACC.tp;fxRing(pc.x,pc.z,c,0,.55,1.7,.3);fxSpark(pc.x,pc.z,c,0,16,1.6,.45);fxGlow(pc.x,pc.z,c,0,.5,1.4);fxGlow(x1,z1,c,.62,.6,1.5);fxRing(x1,z1,c,.62,.6,.3,1.7);fxSpark(x1,z1,c,.62,16,1.6,.45);fxPillar(pc.x,pc.z,c,0,.55,.6,2.4);fxBolts(pc.x,pc.z,c,0,.5,6,1.3,1.1);fxPillar(x1,z1,c,.6,.7,.6,2.4);fxBolts(x1,z1,c,.62,.6,7,1.4,1.2);})();
   anim.text='你　技能傳送 '+GLY[pc.t]+' '+sqName(f)+'→'+sqName(to);
-  setStatus('技能：瞬間移動',anim.text);updateSkillUI();
+  sfx('tp');setStatus('技能：瞬間移動',anim.text);updateSkillUI();
 }
 function toggleSkill(){
   if(!CHAR.skill||!started||phase!=='player')return;
@@ -1476,6 +1478,7 @@ function toggleSkill(){
 }
 var skEl=document.getElementById('skill'),skBtn=document.getElementById('bSkill'),skPips=skEl.querySelectorAll('.pips i');
 function updateSkillUI(){
+  if(typeof sfx==='function'&&typeof _prevReady!=='undefined'){var rdy=ab.n>=2&&started&&phase==='player';if(rdy&&!_prevReady)sfx('ready');_prevReady=rdy;}
   var show=CHAR.skill&&started&&phase!=='intro'&&phase!=='over';skEl.hidden=!show;if(!show)return;
   var ready=ab.n>=2,n=ab.n+(ready?1:0);
   for(var i=0;i<3;i++)skPips[i].className=i<n?'on':'';
@@ -1558,7 +1561,7 @@ function onTap(px,py){
   var pc=pcAt[sq];
   if(pc&&pc.col===1&&pc.hero&&CHAR.skill&&sq===sel&&ab.n>=2&&!skillMode){toggleSkill();return;}
   if(pc&&pc.col===1&&sq!==sel){
-    sel=sq;tutorPiece(pc);
+    sel=sq;sfx('sel');tutorPiece(pc);
     setStatus('輪到你了',LMf[sq]?(pcAt[sq].t===6&&LMf[sq].some(function(m){return K.flag(m)&K.F_CASTLE;})?'點選亮點移動；也可點自己的城堡來易位。':'點選亮點移動，再點一次棋子取消。'):'這顆棋子現在不能動。');
     if(pc.hero&&CHAR.skill&&ab.n>=2)setStatus('技能就緒','再點一次這顆棋就進入技能，第三次點就取消。');
   }else sel=-1;
@@ -1654,6 +1657,92 @@ document.getElementById('go').addEventListener('click',function(){
   hint.textContent=(mobile?'點選白棋，再點亮點走子。兩指縮放':'點選白棋，再點亮點走子。滾輪縮放')+(CHAR.skill?'　第三步可按「技能」'+CHAR.sname:'');
   hint.classList.remove('off');setTimeout(function(){hint.classList.add('off');},9000);
 });
+/* ---------- audio (procedural, no files) ---------- */
+var AU={ctx:null,on:{mus:true,sfx:true},mus:null,sfx:null,rev:null,going:false,next:0,ci:0};
+try{var _a=JSON.parse(localStorage.getItem('ruinChessAudio')||'null');if(_a){AU.on.mus=_a.mus!==false;AU.on.sfx=_a.sfx!==false;}}catch(_){}
+function auSave(){try{localStorage.setItem('ruinChessAudio',JSON.stringify(AU.on));}catch(_){}}
+function auLabel(){var m=document.getElementById('bMus'),s=document.getElementById('bSfx');
+  m.textContent='音樂　'+(AU.on.mus?'開':'關');m.setAttribute('aria-pressed',AU.on.mus?'true':'false');
+  s.textContent='音效　'+(AU.on.sfx?'開':'關');s.setAttribute('aria-pressed',AU.on.sfx?'true':'false');}
+function auApply(){if(!AU.ctx)return;var t=AU.ctx.currentTime;AU.mus.gain.cancelScheduledValues(t);AU.mus.gain.setTargetAtTime(AU.on.mus?.5:0,t,.4);AU.sfx.gain.setTargetAtTime(AU.on.sfx?.9:0,t,.05);}
+function auInit(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return;}
+  try{
+    var C_=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=C_;
+    var master=C_.createGain();master.gain.value=.8;
+    var comp=C_.createDynamicsCompressor();master.connect(comp);comp.connect(C_.destination);
+    AU.mus=C_.createGain();AU.sfx=C_.createGain();AU.mus.gain.value=0;AU.sfx.gain.value=0;
+    AU.mus.connect(master);AU.sfx.connect(master);
+    var len=C_.sampleRate*2.6,buf=C_.createBuffer(2,len,C_.sampleRate);
+    for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+    var cv=C_.createConvolver();cv.buffer=buf;var rg=C_.createGain();rg.gain.value=.55;cv.connect(rg);rg.connect(master);AU.rev=cv;
+    AU.nb=C_.createBuffer(1,C_.sampleRate,C_.sampleRate);var nd=AU.nb.getChannelData(0);for(var k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
+    auApply();
+    if(!AU.going){AU.going=true;AU.next=C_.currentTime+.3;auSched();}
+  }catch(e){AU.ctx=null;}
+}
+function auTone(f,t,dur,o){
+  o=o||{};var C_=AU.ctx,os=C_.createOscillator(),g=C_.createGain();os.type=o.type||'sine';
+  os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  var a=o.a||.005,v=o.v||.1;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  os.connect(g);var d=o.dest||AU.sfx;g.connect(d);if(o.rev){var rs=C_.createGain();rs.gain.value=o.rev;g.connect(rs);rs.connect(AU.rev);}
+  os.start(t);os.stop(t+dur+.05);
+}
+function auNoise(t,dur,o){
+  o=o||{};var C_=AU.ctx,s=C_.createBufferSource();s.buffer=AU.nb;s.loop=true;
+  var f=C_.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+dur);f.Q.value=o.q||1;
+  var g=C_.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.2,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(AU.sfx);if(o.rev){var rs=C_.createGain();rs.gain.value=o.rev;g.connect(rs);rs.connect(AU.rev);}
+  s.start(t);s.stop(t+dur+.05);
+}
+function sfx(name,arg){
+  if(!AU.ctx||!AU.on.sfx||AU.ctx.state!=='running')return;
+  var t=AU.ctx.currentTime+.01;
+  switch(name){
+   case 'sel':auTone(720,t,.09,{v:.07});auTone(1080,t+.03,.08,{v:.04});break;
+   case 'tick':auTone(1200,t,.03,{v:.035,type:'triangle'});break;
+   case 'pop':auTone(520,t,.12,{v:.06,to:880});break;
+   case 'move':auNoise(t,.05,{f:1500,q:2,v:.22});auTone(190,t,.1,{v:.22,to:110,type:'triangle'});break;
+   case 'cap':auNoise(t,.12,{f:500,q:.8,v:.4,ft:'lowpass'});auTone(120,t,.22,{v:.34,to:55,type:'triangle'});auNoise(t,.04,{f:2200,q:2,v:.2});break;
+   case 'check':auTone(880,t,.55,{v:.09,rev:.6});auTone(1318,t+.1,.7,{v:.07,rev:.7});break;
+   case 'ready':[660,880,1320].forEach(function(f,i){auTone(f,t+i*.07,.35,{v:.07,rev:.5});});break;
+   case 'snipe':auTone(180,t,.32,{v:.1,to:1400,type:'sawtooth'});auNoise(t+.4,.25,{f:3000,to:600,q:1.2,v:.32,ft:'highpass',rev:.4});auTone(90,t+.42,.3,{v:.28,to:45});break;
+   case 'tp':auTone(300,t,.5,{v:.09,to:2000,rev:.7});auTone(450,t,.5,{v:.05,to:3000,rev:.7});auTone(2400,t+.64,.7,{v:.08,to:900,rev:.8});auTone(1200,t+.64,.9,{v:.06,rev:.8});break;
+   case 'rw':case 'hp':{var d=arg||1.4;auNoise(t,.5,{f:300,to:2400,q:2,v:.2,rev:.3});auTone(500,t,.45,{v:.07,to:1200,rev:.5});
+      auTone(100,t+d-.12,.3,{v:.32,to:50,type:'triangle'});auNoise(t+d-.12,.2,{f:900,q:1,v:.25,ft:'lowpass',rev:.3});auTone(1500,t+d-.1,.6,{v:.05,rev:.7});break;}
+   case 'win':[523,659,784,1047].forEach(function(f,i){auTone(f,t+i*.16,1.2,{v:.1,rev:.8});});break;
+   case 'loss':[392,330,262].forEach(function(f,i){auTone(f,t+i*.28,1.4,{v:.09,type:'triangle',rev:.8});});break;
+   case 'draw':[440,440].forEach(function(f,i){auTone(f,t+i*.3,1,{v:.07,rev:.7});});break;
+  }
+}
+var CHORDS=[[110,165,220,261.6],[87.3,130.8,174.6,220],[130.8,196,261.6,329.6],[98,146.8,196,246.9]];
+var PENT=[440,523.3,587.3,659.3,784,880,1046.5];
+function auSched(){
+  if(!AU.ctx)return;var C_=AU.ctx;
+  while(AU.next<C_.currentTime+3){
+    var t=AU.next,ch=CHORDS[AU.ci%4],dur=7;
+    var lp=C_.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(AU.mus);
+    var rs=C_.createGain();rs.gain.value=.9;lp.connect(rs);rs.connect(AU.rev);
+    ch.forEach(function(f,i){[0,1].forEach(function(dt){
+      var os=C_.createOscillator(),g=C_.createGain();os.type='triangle';os.frequency.value=f*(dt?1.004:.996);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+2.2);g.gain.setValueAtTime(.05,t+dur-1.2);g.gain.exponentialRampToValueAtTime(0.0001,t+dur+1.8);
+      os.connect(g);g.connect(lp);os.start(t);os.stop(t+dur+2);});});
+    var n=3+Math.floor(Math.random()*3);
+    for(var k=0;k<n;k++){var pt=t+.6+Math.random()*(dur-1.2),pf=PENT[Math.floor(Math.random()*PENT.length)];
+      var o1=C_.createOscillator(),o2=C_.createOscillator(),g=C_.createGain();o1.type='sine';o2.type='sine';o1.frequency.value=pf;o2.frequency.value=pf*2.76;
+      g.gain.setValueAtTime(0.0001,pt);g.gain.exponentialRampToValueAtTime(.05,pt+.01);g.gain.exponentialRampToValueAtTime(0.0001,pt+2.4);
+      var g2=C_.createGain();g2.gain.value=.25;o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(AU.mus);var rr=C_.createGain();rr.gain.value=.9;g.connect(rr);rr.connect(AU.rev);
+      o1.start(pt);o2.start(pt);o1.stop(pt+2.5);o2.stop(pt+2.5);}
+    AU.next+=dur;AU.ci++;
+  }
+  setTimeout(auSched,1000);
+}
+['pointerdown','keydown','touchend'].forEach(function(t){window.addEventListener(t,auInit,{passive:true,capture:true});});
+document.addEventListener('visibilitychange',function(){if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume();});
+document.getElementById('bMus').addEventListener('click',function(){AU.on.mus=!AU.on.mus;auSave();auLabel();auInit();auApply();});
+document.getElementById('bSfx').addEventListener('click',function(){AU.on.sfx=!AU.on.sfx;auSave();auLabel();auInit();auApply();if(AU.on.sfx)setTimeout(function(){sfx('sel');},120);});
+auLabel();
+var _prevReady=false;
 /* ---------- tutorial dialogue ---------- */
 var TUT_ON=true,TSEEN={},tPages=[],tIdx=0,tOpen=false,tTimer=0,tFull='',tSwallow=false;
 try{var _s=JSON.parse(localStorage.getItem('ruinChessTut2')||'null');if(_s){TUT_ON=_s.on!==false;TSEEN=_s.seen||{};}}catch(_){}
@@ -1711,7 +1800,7 @@ function tShow(key,pages){
   tPages=pages;tIdx=0;tOpen=true;
   document.getElementById('tImg').src=window.__MODELS[CHAR.id].art;
   document.getElementById('tName').textContent=CHAR.name;
-  tEl.hidden=false;tEl.classList.remove('on');void tEl.offsetWidth;tEl.classList.add('on');
+  sfx('pop');tEl.hidden=false;tEl.classList.remove('on');void tEl.offsetWidth;tEl.classList.add('on');
   setTimeout(function(){if(tOpen)tType();},450);
 }
 function tType(){
@@ -1719,7 +1808,7 @@ function tType(){
   tTimer=setInterval(function(){n+=1;tTxt.textContent=tFull.slice(0,n);if(n>=tFull.length)clearInterval(tTimer);},32);
 }
 function tAdvance(){
-  if(!tOpen)return;
+  if(!tOpen)return;sfx('tick');
   if(tTxt.textContent.length<tFull.length&&tFull){clearInterval(tTimer);tTxt.textContent=tFull;return;}
   tIdx++;if(tIdx>=tPages.length){tClose();return;}
   tType();
@@ -1991,6 +2080,7 @@ window.__dbg={K:K,C:C,cam:cam,
   loadFEN:function(f){st=K.fromFEN(f);hist=[];seen={};seen[K.key(st)]=1;lastMove=null;sel=-1;anim=null;syncPieces();refreshMoves();
     phase=st.side===1?'player':'ai';started=true;ab.n=0;skillMode=false;closeModals();updateSkillUI();},
   sqPx:function(sq,y){return project(sqX(sq),BT+(y||0),sqZ(sq));},
+  au:function(){return AU;},sfx:function(n,a){sfx(n,a);},
   tap:function(sq,y){var p=project(sqX(sq),BT+(y||0),sqZ(sq));onTap(p[0],p[1]);},
   move:function(m){if(phase==='player')playerMove(m);},
   ai:function(){aiMove();},setChar:setChar,showChar:showChar,get CHAR(){return CHAR;},C:C,skill:function(){toggleSkill();},get ab(){return ab;},get skillMode(){return skillMode;},C2:C2,get iK(){return iK;},
