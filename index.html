@@ -1556,9 +1556,11 @@ function onTap(px,py){
     if(cm){playerMove(cm);return;}
   }
   var pc=pcAt[sq];
+  if(pc&&pc.col===1&&pc.hero&&CHAR.skill&&sq===sel&&ab.n>=2&&!skillMode){toggleSkill();return;}
   if(pc&&pc.col===1&&sq!==sel){
     sel=sq;tutorPiece(pc);
     setStatus('輪到你了',LMf[sq]?(pcAt[sq].t===6&&LMf[sq].some(function(m){return K.flag(m)&K.F_CASTLE;})?'點選亮點移動；也可點自己的城堡來易位。':'點選亮點移動，再點一次棋子取消。'):'這顆棋子現在不能動。');
+    if(pc.hero&&CHAR.skill&&ab.n>=2)setStatus('技能就緒','再點一次這顆棋就進入技能，第三次點就取消。');
   }else sel=-1;
 }
 function askPromo(c){
@@ -1728,7 +1730,7 @@ function tutorPiece(pc){
   pg.unshift((pc.hero?v.self:v.other).replace('%R',ROLEN[pc.t]));
   tShow('p'+pc.t+CHAR.id,pg);
 }
-function tutorSkill(){var s=SKILL_T();if(s)tShow('s'+CHAR.id,s);}
+function tutorSkill(){var s=SKILL_T();if(s)tShow('s'+CHAR.id,s.concat(['操作小提醒：充能完畢後，點一下自己這顆棋選取，再點第二下就會進入技能，點第三下就取消。']));}
 ['pointerdown','pointerup','pointermove','click','dblclick','contextmenu'].forEach(function(t){
   window.addEventListener(t,function(e){
     if(t==='pointerdown'&&!tOpen)tSwallow=false;
