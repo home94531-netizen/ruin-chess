@@ -1,7 +1,7 @@
 {
- "name": "遺跡棋局",
- "short_name": "遺跡棋局",
- "description": "在塌了一半的教堂庭院裡下一盤 3D 西洋棋",
+ "name": "被賦予戰西洋",
+ "short_name": "被賦予戰西洋",
+ "description": "在城市高空、辦公室、走秀台和大舞台下一盤 3D 西洋棋",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
